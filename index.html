@@ -56,8 +56,8 @@ body{background:#e9f2f5;color:#17324a}
 (function(){
  const bank=["ambition","achievement","adaptability","analysis","argument","articulation","assessment","attention","awareness","brainstorm","challenge","clarity","coherence","collocation","communication","comprehension","confidence","consistency","context","creativity","critical thinking","development","discipline","discussion","efficiency","eloquence","empathy","expression","feedback","fluency","focus","grammar","growth","habit","ideas","improvement","inference","insight","inspiration","intonation","knowledge","language","learning","logic","mastery","meaning","memory","motivation","observation","paraphrase","patience","perspective","pronunciation","progress","reasoning","reflection","research","retention","routine","self-study","sentence","skill","speaking","strategy","structure","success","vocabulary","writing","listening","reading","accuracy","relevance","synthesis","confidence","curiosity"];
  document.querySelectorAll(".cloud").forEach((cloud,slideIndex)=>{
-   const existing=cloud.querySelectorAll(".word").length;
-   const total=34;
+   cloud.innerHTML="";
+   const total=5;
    for(let i=0;i<total;i++){
      const el=document.createElement("i");el.className="word";
      el.textContent=bank[(i*7+slideIndex*11)%bank.length];
@@ -65,7 +65,7 @@ body{background:#e9f2f5;color:#17324a}
      el.style.top=(4+((i*29+slideIndex*17)%88))+"%";
      el.style.right="auto";el.style.bottom="auto";
      el.style.fontSize=(11+((i*13)%23))+"px";
-     el.style.opacity=(.18+((i*7)%45)/100).toFixed(2);
+     el.style.opacity=(.22+((i*5)%14)/100).toFixed(2);
      el.style.setProperty("--dx",(-38+(i*17)%77)+"px");
      el.style.setProperty("--dy",(-34+(i*23)%69)+"px");
      el.style.animationDuration=(10+(i*7)%19)+"s";
