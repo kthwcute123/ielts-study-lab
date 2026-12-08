@@ -34,21 +34,58 @@
 @media(max-width:650px){.app{padding:14px 12px 22px;gap:12px}.topbar{height:62px}.top-right{display:none}.sidebar{top:62px}.reading-layout{grid-template-columns:1fr}.reading-aside{grid-template-columns:repeat(2,minmax(0,1fr))}.feature-grid{grid-template-columns:1fr}.hero{padding:28px 23px}.section-head{align-items:start;flex-direction:column}.toolbar{align-items:start}.saved-word{grid-template-columns:1fr}.saved-actions{justify-content:flex-start}.footer{font-size:9px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-/* Interactive animated vocabulary background */
-.vocab-atmosphere{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;opacity:.65}
-.vocab-atmosphere button{position:absolute;border:0;background:transparent;color:#c4c4be;white-space:nowrap;font-weight:700;cursor:pointer;pointer-events:auto;animation:labDrift var(--duration,18s) ease-in-out infinite alternate;transition:color .2s,opacity .2s}
-.vocab-atmosphere button:hover{color:#555;opacity:1;transform:scale(1.12)}
-@keyframes labDrift{from{translate:0 0;rotate:-5deg}to{translate:28px -24px;rotate:5deg}}
-body.lab-paused .vocab-atmosphere button{animation-play-state:paused}
-body.lab-focus .vocab-atmosphere{opacity:.12}
-.lab-float-tools{position:fixed;right:18px;bottom:18px;z-index:30;display:flex;gap:7px}
-.lab-float-tools button{border:1px solid #bbb;background:#fff;color:#222;padding:9px 12px;font-size:11px;box-shadow:0 4px 16px #00000012}
-.lab-float-tools button:hover{background:#222;color:#fff}
-.app,.topbar{position:relative;z-index:1}
-@media(prefers-reduced-motion:reduce){.vocab-atmosphere button{animation:none}}
+
+
+/* Colorful dashboard theme */
+:root{--bg:#f3f7fb;--paper:#fff;--ink:#203047;--muted:#718096;--line:#e1eaf2;--soft:#eef5fb;--black:#245b78;--good:#e4f7ed;--bad:#fff0e8;--shadow:0 12px 34px rgba(43,91,125,.09)}
+body{background:linear-gradient(145deg,#f3f8fc 0%,#f8f7ff 52%,#fff8f2 100%);color:var(--ink)}
+.topbar{background:rgba(255,255,255,.92);border-bottom:1px solid #e4edf4}
+.logo{border:0;border-radius:12px;background:linear-gradient(135deg,#1c9c91,#4cb6a7);color:#fff;font-weight:900}
+.brand{letter-spacing:.08em;color:#23445c}
+.app{max-width:1320px;grid-template-columns:220px minmax(0,1fr);gap:22px;padding-top:22px}
+.sidebar{background:#fff;border:1px solid #e3edf4;border-radius:20px;padding:14px;min-height:calc(100vh - 116px);display:flex;flex-direction:column;gap:5px;box-shadow:0 8px 26px rgba(40,90,120,.06)}
+.side-label{display:block;padding:8px 11px;color:#9aaaba;font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:800}
+.nav{border-radius:11px;padding:10px 11px;color:#62758a}
+.nav.active{background:#e8f7f5;color:#167d76;font-weight:750}
+.nav .ni{width:23px;height:23px;border-radius:8px;background:#f0f5fa;display:grid;place-items:center;font-size:10px}
+.nav.active .ni{background:#ccefe9;color:#167d76}
+.sidebar-bottom{display:block;margin-top:auto;padding:14px 10px 8px;color:#8294a6;font-size:11px;line-height:1.6}
+.hero{border:0;border-radius:24px;background:linear-gradient(115deg,#e4f7f4 0%,#eef5ff 58%,#fff1e7 100%);box-shadow:0 14px 36px rgba(42,101,132,.09)}
+.hero:after{border:18px solid rgba(255,255,255,.32);width:230px;height:230px;right:-70px;top:-75px}
+.eyebrow{color:#168b82}
+h1{color:#203b56;letter-spacing:-.055em}
+.lead{color:#526d83}
+.btn{background:#168f86;border-color:#168f86;border-radius:11px;font-weight:700}
+.btn:hover{background:#10766f}
+.btn.secondary{background:#fff;color:#27617b;border-color:#d5e5ed}
+.feature-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.feature,.panel,.reading-article,.mini-panel{border:1px solid #e3edf4;border-radius:18px;box-shadow:0 8px 24px rgba(41,92,123,.055)}
+.feature{position:relative;overflow:hidden;background:#fff}
+.feature:nth-child(1) .symbol{background:#e5f6f3;color:#168f86;border:0;border-radius:10px}
+.feature:nth-child(2) .symbol{background:#f2eaff;color:#8961c7;border:0;border-radius:10px}
+.feature:nth-child(3) .symbol{background:#fff0df;color:#d88a32;border:0;border-radius:10px}
+.panel{background:#fff}
+.btn.secondary:hover{border-color:#9bcfc8;background:#f6fffd}
+.level{border-radius:999px;background:#fff}
+.level.active{background:#168f86;border-color:#168f86}
+.select,.search{border-radius:10px;border-color:#dce8f0}
+.reading-layout{grid-template-columns:minmax(0,1.5fr) minmax(230px,.75fr)}
+.article-word{color:#167d76;border-bottom-color:#62b9af}
+.article-word:hover,.article-word:focus{background:#e6f7f4;border-radius:4px}
+.quiz{background:#f3f8fc;border-radius:16px;border-color:#e1eaf2}
+.option input{accent-color:#168f86}
+.saved-word{border-radius:14px}
+.modal-backdrop{backdrop-filter:blur(5px)}
+.dictionary-pop{border:0;border-radius:20px}
+.modal-kicker{color:#168f86}
+.modal-actions .btn{border-radius:10px}
+.footer{border-color:#e1eaf2;color:#91a3b4}
+.progressfill{background:#168f86}
+@media(max-width:920px){.app{grid-template-columns:1fr}.sidebar{min-height:0;flex-direction:row;position:sticky;top:72px}.side-label,.sidebar-bottom{display:none}.nav{white-space:nowrap;flex-shrink:0}}
+@media(max-width:650px){.app{padding:14px 12px 22px}.sidebar{top:62px}.feature-grid{grid-template-columns:1fr}.reading-layout{grid-template-columns:1fr}}
 </style>
 </head>
-<body><div class="vocab-atmosphere" id="vocabAtmosphere" aria-label="Floating clickable English vocabulary"></div><div class="lab-float-tools"><button id="labPause" type="button">Ⅱ Pause motion</button><button id="labFocus" type="button">◉ Focus mode</button><button id="labMix" type="button">↻ Mix words</button></div>
+<body>
 <header class="topbar">
   <div class="brand"><span class="logo">IL</span><span>IELTS Study Lab · Interactive Website</span></div><a href="./index.html" style="font-size:12px;color:#555;text-decoration:none">← Presentation</a>
   <div class="top-right"><span>Interactive English practice</span><span>·</span><span id="headerSaved">0 saved words</span></div>
@@ -77,6 +114,31 @@ body.lab-focus .vocab-atmosphere{opacity:.12}
 
   <main class="main">
     <section class="view active" id="view-home">
+      <div class="dashboard-top">
+        <div class="welcome-card"><span class="welcome-emoji">🐱</span><div><p class="eyebrow">WELCOME TO YOUR STUDY SPACE</p><h2>Little steps, big progress!</h2><p>Make today a good day to practise English.</p></div></div>
+        <div class="stats-card"><div><strong>4</strong><span>Skills to grow</span></div><div><strong>16</strong><span>Learning topics</span></div><div><strong>∞</strong><span>Words to discover</span></div></div>
+        <div class="streak-card"><span>✨ YOUR STUDY STREAK</span><strong>Keep it going!</strong><div class="streak-days"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i></div><small>A little practice every day adds up.</small></div>
+      </div>
+      <div class="quick-title">Quick access</div>
+      <div class="quick-grid">
+        <button data-go="reading"><span>📖</span><b>Start reading</b><small>Read and explore words</small><i>→</i></button>
+        <button data-go="dictionary"><span>🧸</span><b>My dictionary</b><small>Review saved vocabulary</small><i>→</i></button>
+        <button data-go="vocabulary"><span>🌱</span><b>Vocabulary</b><small>Build useful word power</small><i>→</i></button>
+        <button data-go="plan"><span>🏆</span><b>Study plan</b><small>Make a learning routine</small><i>→</i></button>
+      </div>
+      <div class="path-heading"><p class="eyebrow">YOUR LEARNING JOURNEY</p><h2>Choose what to explore</h2></div>
+      <div class="path-chips"><button class="active" data-go="intro">All topics</button><button data-go="listening">Listening</button><button data-go="reading-info">Reading</button><button data-go="writing">Writing</button><button data-go="speaking">Speaking</button><button data-go="reading">Practice</button></div>
+      <style>
+      .dashboard-top{display:grid;grid-template-columns:1.25fr 1fr .9fr;gap:13px;margin-bottom:23px}
+      .welcome-card,.stats-card,.streak-card{min-height:145px;border-radius:19px;padding:20px;background:#fff;border:1px solid #e3edf4;display:flex;align-items:center;gap:13px;box-shadow:0 8px 24px rgba(41,92,123,.05)}
+      .welcome-card{background:linear-gradient(120deg,#e4f7f4,#edf4ff)}.welcome-emoji{font-size:54px;filter:drop-shadow(0 6px 4px #3452aa20)}.welcome-card h2{font-size:23px;margin:0 0 5px}.welcome-card p:last-child{font-size:12px;color:#627b8e;margin:0}
+      .stats-card{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.stats-card div{background:#f5f8fb;border-radius:12px;padding:13px 8px;text-align:center}.stats-card strong{display:block;font-size:25px;color:#168f86}.stats-card span{font-size:10px;color:#718096}
+      .streak-card{background:linear-gradient(135deg,#ffb35e,#ff8c65);color:white;display:flex;align-items:flex-start;flex-direction:column;justify-content:center;gap:7px}.streak-card>span{font-size:9px;font-weight:800;letter-spacing:.1em}.streak-card>strong{font-size:20px}.streak-card small{font-size:10px;opacity:.9}.streak-days{display:flex;gap:7px}.streak-days i{font-style:normal;width:19px;height:19px;border-radius:50%;background:#ffffff55;display:grid;place-items:center;font-size:9px}
+      .quick-title{font-weight:800;text-align:center;margin:7px 0 12px}.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:28px}.quick-grid button{position:relative;text-align:left;border:1px solid #e3edf4;background:white;border-radius:15px;padding:14px;display:grid;grid-template-columns:34px 1fr 14px;column-gap:9px;align-items:center;color:#30475c}.quick-grid button>span{grid-row:span 2;font-size:22px;background:#eef8f6;border-radius:10px;width:34px;height:34px;display:grid;place-items:center}.quick-grid button b{font-size:12px}.quick-grid button small{font-size:10px;color:#8294a6}.quick-grid button>i{grid-column:3;grid-row:1/3;color:#9aabba}.quick-grid button:hover{border-color:#91d2c9;transform:translateY(-2px)}
+      .path-heading{text-align:center;margin:20px 0 12px}.path-heading .eyebrow{margin-bottom:5px}.path-heading h2{font-size:23px;margin:0}.path-chips{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-bottom:18px}.path-chips button{border:1px solid #dfe9ef;background:white;border-radius:999px;padding:7px 13px;font-size:10px;color:#5f7387}.path-chips button.active,.path-chips button:hover{background:#168f86;color:white;border-color:#168f86}
+      @media(max-width:900px){.dashboard-top{grid-template-columns:1fr 1fr}.streak-card{grid-column:span 2}.quick-grid{grid-template-columns:repeat(2,1fr)}}
+      @media(max-width:560px){.dashboard-top{grid-template-columns:1fr}.streak-card{grid-column:auto}.quick-grid{grid-template-columns:1fr 1fr}.welcome-card{padding:15px}.welcome-emoji{font-size:40px}}
+      </style>
       <div class="hero">
         <p class="eyebrow">Your personal English workspace</p>
         <h1>Read with purpose.<br>Learn as you go.</h1>
@@ -385,36 +447,6 @@ setSaved(getSaved());setLevel("A",false);
 </script>
 
 <script>
-(function(){
- const words=["ambition","achievement","adaptability","analysis","argument","articulation","assessment","attention","awareness","brainstorm","challenge","clarity","coherence","collocation","communication","comprehension","confidence","consistency","context","creativity","critical thinking","development","discipline","discussion","efficiency","eloquence","empathy","expression","feedback","fluency","focus","grammar","growth","habit","ideas","improvement","inference","insight","inspiration","intonation","knowledge","language","learning","logic","mastery","meaning","memory","motivation","observation","paraphrase","patience","perspective","pronunciation","progress","reasoning","reflection","research","retention","routine","self-study","sentence","skill","speaking","strategy","structure","success","vocabulary","writing","listening","reading","accuracy","relevance","synthesis","confidence","curiosity"];
- const layer=document.getElementById("vocabAtmosphere");
- function build(){
-   layer.innerHTML="";
-   for(let i=0;i<76;i++){
-     const b=document.createElement("button");b.type="button";b.textContent=words[(i*11+Math.floor(Math.random()*words.length))%words.length];
-     b.style.left=(Math.random()*94)+"%";b.style.top=(Math.random()*94)+"%";
-     b.style.fontSize=(11+Math.random()*17)+"px";b.style.opacity=(.22+Math.random()*.42).toFixed(2);
-     b.style.setProperty("--duration",(12+Math.random()*20)+"s");
-     b.title="Click to explore this word";
-     b.addEventListener("click",()=>{
-       const key=b.textContent.toLowerCase().replace(/[^a-z']/g,"");
-       if(typeof openWord==="function")openWord(key);
-       else if(typeof showToast==="function")showToast("Try clicking a highlighted word in the reading passage for its definition.");
-     });
-     layer.appendChild(b);
-   }
- }
- build();
- document.getElementById("labPause").addEventListener("click",e=>{
-   document.body.classList.toggle("lab-paused");
-   e.currentTarget.textContent=document.body.classList.contains("lab-paused")?"▶ Resume motion":"Ⅱ Pause motion";
- });
- document.getElementById("labFocus").addEventListener("click",e=>{
-   document.body.classList.toggle("lab-focus");
-   e.currentTarget.textContent=document.body.classList.contains("lab-focus")?"◎ Show words":"◉ Focus mode";
- });
- document.getElementById("labMix").addEventListener("click",build);
-})();
 </script>
 </body>
 </html>
