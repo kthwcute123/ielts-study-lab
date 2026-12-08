@@ -11,6 +11,35 @@
 .word-tools button:hover{background:#222;color:white}
 body.words-paused .word{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.word{animation:none!important}}
+
+/* Fresh editorial palette and more visual slide treatment */
+:root{--ink:#17324a;--muted:#5f788c;--paper:#fff;--line:#dce9ed;--green:#d9f3ee}
+body{background:#e9f2f5;color:#17324a}
+.top,.controls{background:#f8fcfd}
+.top{color:#31566b;border-bottom-color:#d6e5e9}
+.stage{background:radial-gradient(circle at 12% 18%,#d7f2ec 0,transparent 28%),radial-gradient(circle at 88% 80%,#ffe5d3 0,transparent 25%)}
+.slide{border:0;border-radius:25px;box-shadow:0 24px 70px rgba(29,73,99,.13);padding:clamp(32px,6vw,82px)}
+.slide:nth-child(3n+2){background:linear-gradient(135deg,#fff 0%,#f0f9f8 100%)}
+.slide:nth-child(3n){background:linear-gradient(135deg,#fff 0%,#fff5ed 100%)}
+.kicker{color:#168f86}
+.title{color:#183d59}
+.subtitle{color:#5b7488}
+.tile{border:1px solid #dce9ed;border-radius:15px;background:#ffffffdf;box-shadow:0 5px 16px rgba(39,90,115,.05)}
+.num{color:#168f86}
+.bullet b{color:#168f86}
+.accent{background:#d8f3ed;color:#08796f;border-radius:5px}
+.link{background:#168f86;border-radius:10px}
+.link.alt{border-color:#c7d9df;color:#31566b}
+.controls{border-top-color:#d6e5e9}
+.ctrl{border-color:#c7d9df;border-radius:9px;color:#31566b}
+.ctrl.primary{background:#168f86;border-color:#168f86}
+.dot{background:#b8d0d5}
+.dot.active{background:#168f86}
+.progress{background:#d1e2e5}.bar{background:#168f86}
+.cloud{opacity:.65}
+.word{color:#8abbb5;opacity:.45}
+.word-tools button{border:1px solid #c7d9df;border-radius:9px;background:#fff;color:#31566b}
+.word-tools button:hover{background:#168f86;color:#fff}
 </style></head><body><div class="deck"><header class="top"><b>IELTS · A practical guide</b><span>English presentation</span></header><main class="stage" id="stage">
 <section class="slide active"><div class="cloud" aria-hidden="true"><i class="word">confidence</i><i class="word">fluency</i><i class="word">practice</i><i class="word">progress</i><i class="word">vocabulary</i><i class="word">listening</i></div><p class="kicker">A practical guide for beginners</p><h1 class="title">Your IELTS<br>learning journey.</h1><p class="subtitle">Understand the test, build four essential skills, and create a study routine that works.</p><p class="note">Presented by: Nguyễn Khánh Thư · Class 10A6</p><span class="no">01 / 10</span></section>
 <section class="slide"><div class="cloud" aria-hidden="true"><i class="word">language</i><i class="word">purpose</i><i class="word">global</i><i class="word">communication</i></div><p class="kicker">01 · Getting started</p><h2 class="title">What is IELTS?</h2><p class="subtitle">IELTS stands for <b>International English Language Testing System</b>. It assesses how well a person can communicate in English.</p><div class="grid"><div class="tile"><b>Listening</b><p>Understand spoken English.</p></div><div class="tile"><b>Reading</b><p>Understand written texts.</p></div><div class="tile"><b>Writing</b><p>Express ideas in written form.</p></div><div class="tile"><b>Speaking</b><p>Communicate ideas aloud.</p></div></div><span class="no">02 / 10</span></section>
