@@ -1,34 +1,31 @@
 # IELTS Study Lab
 
-A student-built IELTS learning project with two connected learning products.
+This repository contains two separate products for an IELTS learning project.
 
-## Product A — IELTS presentation
+## Product A — Slide presentation
 
-The main website introduces IELTS, its purposes and test types, the four skills, common study challenges, and practical study methods. It includes slide navigation and vocabulary support.
+A conventional 10-slide presentation introducing IELTS, its purposes, test types, four skills, common challenges, and practical study methods. It includes previous/next navigation, slide dots, keyboard controls, a progress indicator, and softly animated English vocabulary words in the background.
 
-- Source: [index.html](./index.html)
-- Published page (when GitHub Pages is enabled): https://kthwcute123.github.io/ielts-study-lab/
+- Entry point: [index.html](./index.html)
+- GitHub Pages URL (after deployment): https://kthwcute123.github.io/ielts-study-lab/
 
-## Product B — Interactive reading practice
+## Product B — Interactive learning website
 
-A separate practice activity based on a short IELTS-style reading passage. Learners answer three comprehension questions, receive immediate feedback for correct, incorrect, and unanswered responses, review explanations, and reset the activity to try again.
+A separate, more interactive reading-practice website. Learners can choose reading levels and passages, click selected vocabulary for meaning and IPA, listen to pronunciation, save words to a personal dictionary, search saved words, export them, answer comprehension questions, receive feedback, and retry.
 
-- Source: [reading.html](./reading.html)
-- Published page (when GitHub Pages is enabled): https://kthwcute123.github.io/ielts-study-lab/reading.html
-
-## Run locally
-
-Open `index.html` in a modern browser. Use the link on the home page to open the separate reading activity.
+- Entry point: [reading.html](./reading.html)
+- GitHub Pages URL (after deployment): https://kthwcute123.github.io/ielts-study-lab/reading.html
 
 ## Publish with GitHub Pages
 
-1. Open **Settings → Pages** in this repository.
-2. Under **Build and deployment**, choose **Deploy from a branch**.
+1. Open **Settings → Pages**.
+2. Choose **Deploy from a branch**.
 3. Select branch `main` and folder `/ (root)`, then save.
-4. Wait for the Pages deployment to finish. Confirm both published URLs above in a browser.
+4. Wait for deployment and test both links in a browser.
 
-## Notes
+## Important notes
 
-- The reading passage and questions are original practice material in this project, not an official IELTS test.
-- Browser speech synthesis and local browser storage may behave differently across devices.
-- Check official IELTS information and the cited source list in the project report before presenting test-format facts as current requirements.
+- Product A is designed as a slide presentation, not as the interactive practice website.
+- Product B is the separate interactive learning resource.
+- Reading passages and quiz questions are practice content, not official IELTS test questions.
+- Verify current test-format details against official IELTS information before using them as formal requirements.
