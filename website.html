@@ -40,6 +40,21 @@
 .sidebar{gap:7px}.nav{min-height:43px}.nav .ni{flex:0 0 25px}
 @media(min-width:921px){.sidebar{min-height:0;height:max-content;position:sticky;top:94px}.app{align-items:start}}
 
+
+/* Calm animated vocabulary background */
+body{position:relative;isolation:isolate}
+.web-word-cloud{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;opacity:.5}
+.web-word-cloud span{position:absolute;color:#7fb9b3;font-size:clamp(12px,1.2vw,17px);font-weight:750;letter-spacing:.04em;white-space:nowrap;opacity:.22;animation:webWordFloat 24s ease-in-out infinite alternate}
+.web-word-cloud span:nth-child(1){left:4%;top:19%;animation-duration:26s}
+.web-word-cloud span:nth-child(2){right:6%;top:28%;animation-duration:31s;animation-delay:-9s}
+.web-word-cloud span:nth-child(3){left:8%;bottom:18%;animation-duration:29s;animation-delay:-15s}
+.web-word-cloud span:nth-child(4){right:10%;bottom:14%;animation-duration:34s;animation-delay:-6s}
+.web-word-cloud span:nth-child(5){left:42%;top:8%;animation-duration:32s;animation-delay:-19s}
+.web-word-cloud span:nth-child(6){right:35%;bottom:6%;animation-duration:27s;animation-delay:-12s}
+@keyframes webWordFloat{from{transform:translate3d(0,0,0)}to{transform:translate3d(14px,-12px,0)}}
+.topbar,.app,.footer{position:relative}
+@media(prefers-reduced-motion:reduce){.web-word-cloud span{animation:none!important}}
+
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 
@@ -94,6 +109,7 @@ h1{color:#203b56;letter-spacing:-.055em}
 </style>
 </head>
 <body>
+<div class="web-word-cloud" aria-hidden="true"><span>fluency</span><span>confidence</span><span>vocabulary</span><span>progress</span><span>curiosity</span><span>practice</span></div>
 <header class="topbar">
   <div class="brand"><span class="logo">IL</span><span>IELTS Study Lab · Interactive Website</span></div><a href="./index.html" style="font-size:12px;color:#555;text-decoration:none">← Presentation</a>
   <div class="top-right"><span>Interactive English practice</span><span>·</span><span id="headerSaved">0 saved words</span></div>
@@ -438,8 +454,25 @@ function openWord(key){key=key.toLowerCase();let data=DICT[key];if(!data){data={
 currentWord={word:key,...data};document.getElementById("listenWord").dataset.audio="";document.getElementById("lookupWord").textContent=key;document.getElementById("lookupPOS").textContent=data.pos;document.getElementById("lookupIPA").textContent=data.ipa;document.getElementById("lookupMeaning").textContent=data.meaning;document.getElementById("lookupDefinition").textContent=data.definition;document.getElementById("lookupExample").textContent=data.example;document.getElementById("lookupExampleVN").textContent=data.vn;const saved=getSaved().some(x=>x.word===key);document.getElementById("saveWord").textContent=saved?"✓ Saved to My Dictionary":"＋ Save word";document.getElementById("saveWord").disabled=saved;modal.classList.add("open");document.getElementById("closeLookup").focus()}
 function closeWord(){modal.classList.remove("open")}
 document.getElementById("closeLookup").addEventListener("click",closeWord);modal.addEventListener("click",e=>{if(e.target===modal)closeWord()});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeWord()});
-function speak(word){if(!("speechSynthesis"in window)){showToast("Pronunciation audio is not supported by this browser.");return}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(word);u.lang="en-GB";u.rate=.82;window.speechSynthesis.speak(u)}
-document.getElementById("listenWord").addEventListener("click",()=>{const audio=document.getElementById("listenWord").dataset.audio;if(audio){const player=new Audio(audio);player.play().catch(()=>speak(currentWord?.word||""))}else if(currentWord)speak(currentWord.word)});
+async function speak(word){
+ const button=document.getElementById("listenWord");button.disabled=true;
+ try{
+  const res=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(word));
+  if(res.ok){
+   const entries=await res.json(), phonetics=entries[0]?.phonetics||[];
+   const audio=phonetics.find(p=>p.audio&&/uk|gb|british/i.test(p.audio))?.audio||phonetics.find(p=>p.audio)?.audio;
+   if(audio){const player=new Audio(audio);player.preload="auto";await player.play();return}
+  }
+  if(!("speechSynthesis"in window))throw new Error("Audio is not supported in this browser.");
+  window.speechSynthesis.cancel();
+  const voices=window.speechSynthesis.getVoices();
+  const voice=voices.find(v=>/en-GB/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));
+  const utterance=new SpeechSynthesisUtterance(word);utterance.lang=voice?.lang||"en-GB";if(voice)utterance.voice=voice;utterance.rate=.92;utterance.pitch=1;
+  window.speechSynthesis.speak(utterance);
+ }catch(error){showToast("Could not play pronunciation. Please check your connection and try again.");}
+ finally{button.disabled=false}
+}
+document.getElementById("listenWord").addEventListener("click",()=>{if(currentWord)speak(currentWord.word)});
 document.getElementById("saveWord").addEventListener("click",()=>{if(!currentWord)return;const saved=getSaved();if(saved.some(x=>x.word===currentWord.word)){showToast("This word is already in your dictionary.");return}saved.unshift({word:currentWord.word,ipa:currentWord.ipa,pos:currentWord.pos,meaning:currentWord.meaning,definition:currentWord.definition,example:currentWord.example,vn:currentWord.vn,date:new Date().toISOString()});setSaved(saved);document.getElementById("saveWord").textContent="✓ Saved to My Dictionary";document.getElementById("saveWord").disabled=true;showToast("Word saved to My Dictionary.")});
 async function lookupOnline(){
  const field=document.getElementById("onlineWord"), status=document.getElementById("lookupStatus");
