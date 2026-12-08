@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Interactive IELTS-style reading practice for English learners.">
+<title>IELTS Reading Practice | IELTS Study Lab</title>
+<style>
+:root{--bg:#f4f4f1;--paper:#fff;--ink:#20201e;--muted:#6c6c66;--line:#deded8;--soft:#eeeeea;--good:#eaf2e9;--bad:#f7eae8;--accent:#252523}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:16px max(20px,calc((100% - 1080px)/2));display:flex;justify-content:space-between;align-items:center;gap:14px}
+.brand{font-weight:800;letter-spacing:.12em;font-size:12px;text-transform:uppercase}.back{color:var(--ink);font-size:13px}
+main{max-width:1080px;margin:34px auto;padding:0 20px 60px}.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700}
+h1{font-size:clamp(34px,6vw,54px);letter-spacing:-.05em;line-height:1.08;margin:8px 0 12px}h2{font-size:25px;letter-spacing:-.03em;margin:0 0 14px}p{margin:0 0 15px}.intro{max-width:720px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:18px;margin-top:28px;align-items:start}
+.panel{background:var(--paper);border:1px solid var(--line);padding:clamp(20px,3vw,32px);margin-bottom:16px}
+.passage p{line-height:1.95}.tag{display:inline-block;border:1px solid var(--line);padding:3px 9px;font-size:11px;color:var(--muted);margin:0 6px 14px 0}
+.question{border-top:1px solid var(--line);padding:18px 0}.question:first-of-type{border-top:0}.question legend{font-weight:650;margin-bottom:10px}.choices{display:grid;gap:8px}
+label.choice{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);padding:10px 12px;cursor:pointer;font-size:14px}
+label.choice:has(input:checked){border-color:#777;background:#f7f7f4}input{accent-color:#222;margin-top:5px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}button{font:inherit;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:#fff;padding:10px 15px;font-size:13px}button.secondary{background:#fff;color:var(--ink);border-color:var(--line)}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #85857e;outline-offset:3px}
+.feedback{display:none;padding:13px 15px;margin-top:16px;font-size:14px}.feedback.show{display:block}.feedback.good{background:var(--good)}.feedback.bad{background:var(--bad)}
+.explain{font-size:13px;color:var(--muted);margin:8px 0 0}.score{font-size:30px;font-weight:800;letter-spacing:-.04em}.progress{height:5px;background:var(--soft);margin:12px 0 20px}.progress span{display:block;height:100%;background:#252523;width:0}
+.tip{font-size:13px;color:var(--muted)}.result-item{padding:12px 0;border-top:1px solid var(--line);font-size:13px}.result-item strong{display:block;margin-bottom:4px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}header{padding:14px 20px}}
+</style>
+</head>
+<body>
+<header><div class="brand">IELTS Study Lab</div><a class="back" href="./index.html">← Presentation</a></header>
+<main>
+<p class="eyebrow">Interactive learning material · Reading</p>
+<h1>Read actively.<br>Find the evidence.</h1>
+<p class="intro">Practise reading for the main idea and supporting details. Read the short passage, answer all three questions, then check the feedback and try again.</p>
+<div class="layout">
+<section>
+<article class="panel passage">
+<span class="tag">IELTS-style practice</span><span class="tag">Approx. 3 minutes</span>
+<h2>The Power of Active Recall</h2>
+<p>When preparing for an exam, students often reread their notes several times. Although this method may feel comfortable, it does not always show whether information has been understood or remembered.</p>
+<p>Active recall offers a different approach. Instead of looking at the answer, a learner tries to retrieve information from memory. This could mean answering practice questions, explaining a concept aloud, or writing a short summary without checking notes.</p>
+<p>The process can feel more challenging than rereading, but that effort can make gaps in knowledge easier to identify. After attempting an answer, students should check reliable materials and correct their mistakes.</p>
+<p>Active recall works best when it is combined with spaced review. Revisiting material across several days gives learners repeated opportunities to strengthen what they know.</p>
+</article>
+<section class="panel" aria-labelledby="quizHeading">
+<p class="eyebrow">Comprehension check</p><h2 id="quizHeading">Choose the best answer</h2>
+<form id="quiz">
+<fieldset class="question"><legend>1. Why can rereading notes be limited?</legend><div class="choices">
+<label class="choice"><input type="radio" name="q1" value="a"> It always takes too much money.</label>
+<label class="choice"><input type="radio" name="q1" value="b"> It may not reveal what a student can remember independently.</label>
+<label class="choice"><input type="radio" name="q1" value="c"> It prevents students from writing.</label></div></fieldset>
+<fieldset class="question"><legend>2. Which activity is an example of active recall?</legend><div class="choices">
+<label class="choice"><input type="radio" name="q2" value="a"> Copying a page word for word.</label>
+<label class="choice"><input type="radio" name="q2" value="b"> Reading the same sentence repeatedly.</label>
+<label class="choice"><input type="radio" name="q2" value="c"> Explaining a concept without looking at notes.</label></div></fieldset>
+<fieldset class="question"><legend>3. What should students do after trying to recall information?</legend><div class="choices">
+<label class="choice"><input type="radio" name="q3" value="a"> Check reliable materials and correct mistakes.</label>
+<label class="choice"><input type="radio" name="q3" value="b"> Avoid the topic permanently.</label>
+<label class="choice"><input type="radio" name="q3" value="c"> Immediately begin a different course.</label></div></fieldset>
+<div class="actions"><button type="submit">Check my answers</button><button class="secondary" type="button" id="reset">Try again</button></div>
+</form>
+<div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+</section>
+</section>
+<aside>
+<section class="panel"><p class="eyebrow">Your progress</p><div class="score" id="score">— / 3</div><p class="tip" id="status">Answer the questions to see your result.</p><div class="progress"><span id="bar"></span></div><p class="tip">A good reading habit: find the sentence in the passage that supports each answer.</p></section>
+<section class="panel"><p class="eyebrow">Answer review</p><div id="review" class="tip">Your explanations will appear here after you check your answers.</div></section>
+<section class="panel"><p class="eyebrow">Learning strategy</p><p class="tip">1. Read once for the main idea.<br>2. Read the questions carefully.<br>3. Return to the passage and locate evidence.<br>4. Review mistakes before retrying.</p></section>
+</aside>
+</div>
+</main>
+<script>
+const answers={q1:{value:"b",why:"The first paragraph explains that rereading can feel comfortable but may not show what a learner can remember independently."},q2:{value:"c",why:"The second paragraph defines active recall as retrieving information from memory, for example by explaining a concept without notes."},q3:{value:"a",why:"The third paragraph advises learners to check reliable materials and correct mistakes after attempting recall."}};
+const form=document.getElementById("quiz"),feedback=document.getElementById("feedback"),review=document.getElementById("review");
+form.addEventListener("submit",event=>{
+ event.preventDefault();let score=0,blank=0,items=[];
+ Object.entries(answers).forEach(([name,item],index)=>{
+  const chosen=form.querySelector('input[name="'+name+'"]:checked');
+  const correct=!!chosen&&chosen.value===item.value;if(correct)score++;if(!chosen)blank++;
+  const label=correct?"Correct":!chosen?"Not answered":"Not quite";
+  const answerText=item.value.toUpperCase();
+  items.push('<div class="result-item"><strong>Question '+(index+1)+': '+label+' · Correct answer '+answerText+'</strong>'+item.why+'</div>');
+ });
+ document.getElementById("score").textContent=score+" / 3";
+ document.getElementById("bar").style.width=(score/3*100)+"%";
+ document.getElementById("status").textContent=blank?blank+" question(s) still unanswered.":score===3?"Excellent — all answers are correct.":"Review the explanations and try again.";
+ feedback.className="feedback show "+(score===3?"good":"bad");
+ feedback.textContent=blank?"You scored "+score+"/3. Complete the unanswered question(s), then try again.":score===3?"You scored 3/3. Great work! Read the explanations to confirm your evidence.":"You scored "+score+"/3. Check the explanations below and use the passage to find the evidence.";
+ review.innerHTML=items.join("");
+});
+document.getElementById("reset").addEventListener("click",()=>{
+ form.reset();feedback.className="feedback";feedback.textContent="";review.textContent="Your explanations will appear here after you check your answers.";
+ document.getElementById("score").textContent="— / 3";document.getElementById("status").textContent="Answer the questions to see your result.";document.getElementById("bar").style.width="0%";
+ form.querySelector("input").focus();
+});
+</script>
+</body>
+</html>
