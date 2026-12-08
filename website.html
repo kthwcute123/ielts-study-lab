@@ -33,9 +33,22 @@
 @media(max-width:920px){.sidebar{position:sticky;top:62px;min-height:0;display:flex;flex-direction:row;overflow-x:auto;gap:5px;padding:8px}.side-label,.sidebar-bottom{display:none}.nav{white-space:nowrap;flex-shrink:0}.reading-layout{grid-template-columns:1fr 250px}}
 @media(max-width:650px){.app{padding:14px 12px 22px;gap:12px}.topbar{height:62px}.top-right{display:none}.sidebar{top:62px}.reading-layout{grid-template-columns:1fr}.reading-aside{grid-template-columns:repeat(2,minmax(0,1fr))}.feature-grid{grid-template-columns:1fr}.hero{padding:28px 23px}.section-head{align-items:start;flex-direction:column}.toolbar{align-items:start}.saved-word{grid-template-columns:1fr}.saved-actions{justify-content:flex-start}.footer{font-size:9px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Interactive animated vocabulary background */
+.vocab-atmosphere{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;opacity:.65}
+.vocab-atmosphere button{position:absolute;border:0;background:transparent;color:#c4c4be;white-space:nowrap;font-weight:700;cursor:pointer;pointer-events:auto;animation:labDrift var(--duration,18s) ease-in-out infinite alternate;transition:color .2s,opacity .2s}
+.vocab-atmosphere button:hover{color:#555;opacity:1;transform:scale(1.12)}
+@keyframes labDrift{from{translate:0 0;rotate:-5deg}to{translate:28px -24px;rotate:5deg}}
+body.lab-paused .vocab-atmosphere button{animation-play-state:paused}
+body.lab-focus .vocab-atmosphere{opacity:.12}
+.lab-float-tools{position:fixed;right:18px;bottom:18px;z-index:30;display:flex;gap:7px}
+.lab-float-tools button{border:1px solid #bbb;background:#fff;color:#222;padding:9px 12px;font-size:11px;box-shadow:0 4px 16px #00000012}
+.lab-float-tools button:hover{background:#222;color:#fff}
+.app,.topbar{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){.vocab-atmosphere button{animation:none}}
 </style>
 </head>
-<body>
+<body><div class="vocab-atmosphere" id="vocabAtmosphere" aria-label="Floating clickable English vocabulary"></div><div class="lab-float-tools"><button id="labPause" type="button">Ⅱ Pause motion</button><button id="labFocus" type="button">◉ Focus mode</button><button id="labMix" type="button">↻ Mix words</button></div>
 <header class="topbar">
   <div class="brand"><span class="logo">IL</span><span>IELTS Study Lab · Interactive Website</span></div><a href="./index.html" style="font-size:12px;color:#555;text-decoration:none">← Presentation</a>
   <div class="top-right"><span>Interactive English practice</span><span>·</span><span id="headerSaved">0 saved words</span></div>
@@ -369,6 +382,39 @@ list.forEach(item=>{const card=document.createElement("div");card.className="sav
 document.getElementById("dictionarySearch").addEventListener("input",renderDictionary);document.getElementById("clearSearch").addEventListener("click",()=>{document.getElementById("dictionarySearch").value="";renderDictionary()});
 document.getElementById("exportWords").addEventListener("click",()=>{const list=getSaved();if(!list.length){showToast("Save some words before exporting.");return}const csv=[["Word","IPA","Part of speech","Vietnamese meaning","Example","Vietnamese example"],...list.map(x=>[x.word,x.ipa,x.pos,x.meaning,x.example,x.vn])].map(row=>row.map(v=>`"${String(v||"").replace(/"/g,'""')}"`).join(",")).join("\n");const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8;"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="my-ielts-dictionary.csv";a.click();URL.revokeObjectURL(url);showToast("Dictionary exported as CSV.")});
 setSaved(getSaved());setLevel("A",false);
+</script>
+
+<script>
+(function(){
+ const words=["ambition","achievement","adaptability","analysis","argument","articulation","assessment","attention","awareness","brainstorm","challenge","clarity","coherence","collocation","communication","comprehension","confidence","consistency","context","creativity","critical thinking","development","discipline","discussion","efficiency","eloquence","empathy","expression","feedback","fluency","focus","grammar","growth","habit","ideas","improvement","inference","insight","inspiration","intonation","knowledge","language","learning","logic","mastery","meaning","memory","motivation","observation","paraphrase","patience","perspective","pronunciation","progress","reasoning","reflection","research","retention","routine","self-study","sentence","skill","speaking","strategy","structure","success","vocabulary","writing","listening","reading","accuracy","relevance","synthesis","confidence","curiosity"];
+ const layer=document.getElementById("vocabAtmosphere");
+ function build(){
+   layer.innerHTML="";
+   for(let i=0;i<76;i++){
+     const b=document.createElement("button");b.type="button";b.textContent=words[(i*11+Math.floor(Math.random()*words.length))%words.length];
+     b.style.left=(Math.random()*94)+"%";b.style.top=(Math.random()*94)+"%";
+     b.style.fontSize=(11+Math.random()*17)+"px";b.style.opacity=(.22+Math.random()*.42).toFixed(2);
+     b.style.setProperty("--duration",(12+Math.random()*20)+"s");
+     b.title="Click to explore this word";
+     b.addEventListener("click",()=>{
+       const key=b.textContent.toLowerCase().replace(/[^a-z']/g,"");
+       if(typeof openWord==="function")openWord(key);
+       else if(typeof showToast==="function")showToast("Try clicking a highlighted word in the reading passage for its definition.");
+     });
+     layer.appendChild(b);
+   }
+ }
+ build();
+ document.getElementById("labPause").addEventListener("click",e=>{
+   document.body.classList.toggle("lab-paused");
+   e.currentTarget.textContent=document.body.classList.contains("lab-paused")?"▶ Resume motion":"Ⅱ Pause motion";
+ });
+ document.getElementById("labFocus").addEventListener("click",e=>{
+   document.body.classList.toggle("lab-focus");
+   e.currentTarget.textContent=document.body.classList.contains("lab-focus")?"◎ Show words":"◉ Focus mode";
+ });
+ document.getElementById("labMix").addEventListener("click",build);
+})();
 </script>
 </body>
 </html>
