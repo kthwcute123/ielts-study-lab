@@ -502,7 +502,25 @@ function availablePassages(){return PASSAGES.filter(p=>p.level===currentLevel)}
 function loadSelect(){const sel=document.getElementById("passageSelect");sel.innerHTML="";availablePassages().forEach(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=p.title;sel.appendChild(o)})}
 function pickRandom(){const arr=availablePassages();let choices=arr.filter(p=>!currentPassage||p.id!==currentPassage.id);if(!choices.length)choices=arr;loadPassage(choices[Math.floor(Math.random()*choices.length)].id)}
 function setLevel(l,random=true){currentLevel=l;document.querySelectorAll(".level").forEach(b=>b.classList.toggle("active",b.dataset.level===l));const sideLevel=document.getElementById("sideLevel");if(sideLevel)sideLevel.textContent=l;loadSelect();if(random)pickRandom();else loadPassage(availablePassages()[0].id)}
-function renderArticle(p){const body=document.getElementById("articleBody");body.innerHTML="";p.paragraphs.forEach(text=>{const para=document.createElement("p");text.split(/(\b[A-Za-z]+(?:['’][A-Za-z]+)?\b)/g).forEach(part=>{if(/^[A-Za-z]+(?:['’][A-Za-z]+)?$/.test(part)){const key=part.toLowerCase().replace(/[’']/g,"");const known=DICT[key];if(known){const b=document.createElement("button");b.className="article-word";b.textContent=part;b.dataset.word=key;b.title="Click to look up this word";b.addEventListener("click",()=>openWord(key));para.appendChild(b)}else para.appendChild(document.createTextNode(part))}else para.appendChild(document.createTextNode(part))});body.appendChild(para)})}
+function renderArticle(p){
+ const body=document.getElementById("articleBody");
+ body.innerHTML="";
+ p.paragraphs.forEach(text=>{
+  const para=document.createElement("p");
+  text.split(/(\b[A-Za-z]+(?:['’][A-Za-z]+)?\b)/g).forEach(part=>{
+   if(/^[A-Za-z]+(?:['’][A-Za-z]+)?$/.test(part)){
+    const key=part.toLowerCase().replace(/[’']/g,"");
+    const b=document.createElement("button");
+    b.type="button"; b.className="article-word"; b.textContent=part;
+    b.dataset.word=key; b.title="Click to look up this word";
+    b.setAttribute("aria-label","Look up "+part);
+    b.addEventListener("click",()=>lookupArticleWord(key));
+    para.appendChild(b);
+   }else para.appendChild(document.createTextNode(part));
+  });
+  body.appendChild(para);
+ });
+}
 function loadPassage(id){currentPassage=PASSAGES.find(p=>p.id===id)||availablePassages()[0];document.getElementById("passageSelect").value=currentPassage.id;document.getElementById("articleLevel").textContent=levelName(currentPassage.level);document.getElementById("articleTopic").textContent=currentPassage.topic;document.getElementById("articleTime").textContent=currentPassage.time;document.getElementById("articleTitle").textContent=currentPassage.title;const sideQuestions=document.getElementById("sideQuestions");if(sideQuestions)sideQuestions.textContent=currentPassage.questions.length;renderArticle(currentPassage);renderQuiz();document.getElementById("quizFeedback").className="feedback";document.getElementById("quizFeedback").textContent=""}
 function renderQuiz(){const wrap=document.getElementById("quizQuestions");wrap.innerHTML="";currentPassage.questions.forEach((q,i)=>{const d=document.createElement("div");d.className="question";const p=document.createElement("p");p.textContent=`${i+1}. ${q.q}`;d.appendChild(p);q.options.forEach((op,j)=>{const lab=document.createElement("label");lab.className="option";const input=document.createElement("input");input.type="radio";input.name=`q${i}`;input.value=j;lab.append(input,document.createTextNode(op));d.appendChild(lab)});wrap.appendChild(d)})}
 document.getElementById("levelButtons").addEventListener("click",e=>{const b=e.target.closest("[data-level]");if(b)setLevel(b.dataset.level,true)});
@@ -512,6 +530,66 @@ document.getElementById("checkAnswers").addEventListener("click",()=>{let score=
 const modal=document.getElementById("wordModal");
 function openWord(key){key=key.toLowerCase();let data=DICT[key];if(!data){data={ipa:"IPA not available",pos:"word",meaning:"Meaning not available yet",definition:"This word is not included in the built-in mini dictionary.",example:key,vn:""}}
 currentWord={word:key,...data};document.getElementById("listenWord").dataset.audio="";document.getElementById("lookupWord").textContent=key;document.getElementById("lookupPOS").textContent=data.pos;document.getElementById("lookupIPA").textContent=data.ipa;document.getElementById("lookupMeaning").textContent=data.meaning;document.getElementById("lookupDefinition").textContent=data.definition;document.getElementById("lookupExample").textContent=data.example;document.getElementById("lookupExampleVN").textContent=data.vn;const saved=getSaved().some(x=>x.word===key);document.getElementById("saveWord").textContent=saved?"✓ Saved to My Dictionary":"＋ Save word";document.getElementById("saveWord").disabled=saved;modal.classList.add("open");document.getElementById("closeLookup").focus()}
+async function lookupArticleWord(key){
+ key=String(key||"").toLowerCase().replace(/[’']/g,"").trim();
+ if(!key)return;
+ if(DICT[key]){openWord(key);return}
+ const modal=document.getElementById("wordModal");
+ const status=document.getElementById("lookupStatus");
+ const field=document.getElementById("onlineWord");
+ currentWord={word:key,ipa:"Looking up…",pos:"word",meaning:"Đang tìm nghĩa tiếng Việt…",definition:"Loading dictionary entry…",example:key,vn:""};
+ document.getElementById("lookupWord").textContent=key;
+ document.getElementById("lookupPOS").textContent="word";
+ document.getElementById("lookupIPA").textContent="…";
+ document.getElementById("lookupMeaning").textContent="Đang tra cứu…";
+ document.getElementById("lookupDefinition").textContent="Please wait while the dictionary loads.";
+ document.getElementById("lookupExample").textContent=key;
+ document.getElementById("lookupExampleVN").textContent="";
+ document.getElementById("saveWord").textContent="＋ Save word";
+ document.getElementById("saveWord").disabled=false;
+ document.getElementById("listenWord").dataset.audio="";
+ modal.classList.add("open");
+ if(status)status.textContent="Looking up “"+key+"”…";
+ if(field)field.value=key;
+ try{
+  const response=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(key));
+  if(!response.ok)throw new Error("Dictionary entry unavailable");
+  const entries=await response.json();
+  const entry=entries[0]||{};
+  const meaningBlock=entry.meanings?.[0]||{};
+  const definitionBlock=meaningBlock.definitions?.[0]||{};
+  const ipa=entry.phonetics?.find(x=>x.text)?.text||entry.phonetic||"IPA not provided";
+  const definition=definitionBlock.definition||"Definition not available.";
+  let vietnamese=DICT[key]?.meaning||"";
+  try{
+   const tr=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(definition)+"&langpair=en|vi");
+   if(tr.ok){const data=await tr.json();if(data.responseData?.translatedText)vietnamese=data.responseData.translatedText;}
+  }catch(_){}
+  const example=definitionBlock.example||key;
+  currentWord={word:key,ipa,pos:meaningBlock.partOfSpeech||"word",meaning:vietnamese||"Chưa có bản dịch tiếng Việt",definition,example,vn:""};
+  document.getElementById("lookupPOS").textContent=currentWord.pos;
+  document.getElementById("lookupIPA").textContent=ipa;
+  document.getElementById("lookupMeaning").textContent=currentWord.meaning;
+  document.getElementById("lookupDefinition").textContent=definition;
+  document.getElementById("lookupExample").textContent=example;
+  document.getElementById("lookupExampleVN").textContent="";
+  document.getElementById("listenWord").dataset.audio=entry.phonetics?.find(x=>x.audio)?.audio||"";
+  const saved=getSaved().some(x=>x.word===key);
+  document.getElementById("saveWord").textContent=saved?"✓ Saved to My Dictionary":"＋ Save word";
+  document.getElementById("saveWord").disabled=saved;
+  if(status)status.textContent="Found “"+key+"”.";
+ }catch(error){
+  currentWord={word:key,ipa:"IPA not available",pos:"word",meaning:"Chưa có nghĩa trong từ điển mini",definition:"Không tìm thấy mục từ trực tuyến. Bà có thể thử tra bằng ô tìm kiếm trong cửa sổ này.",example:key,vn:""};
+  document.getElementById("lookupPOS").textContent="word";
+  document.getElementById("lookupIPA").textContent="IPA not available";
+  document.getElementById("lookupMeaning").textContent=currentWord.meaning;
+  document.getElementById("lookupDefinition").textContent=currentWord.definition;
+  document.getElementById("lookupExample").textContent=key;
+  document.getElementById("lookupExampleVN").textContent="";
+  if(status)status.textContent="Could not reach the online dictionary. Try the search field below.";
+ }
+}
+
 function closeWord(){modal.classList.remove("open")}
 document.getElementById("closeLookup").addEventListener("click",closeWord);modal.addEventListener("click",e=>{if(e.target===modal)closeWord()});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeWord()});
 async function speak(word){
