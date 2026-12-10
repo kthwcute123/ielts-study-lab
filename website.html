@@ -118,6 +118,54 @@ h1{color:#203b56;letter-spacing:-.055em}
 .progressfill{background:#168f86}
 @media(max-width:920px){.app{grid-template-columns:1fr}.sidebar{min-height:0;flex-direction:row;position:sticky;top:72px}.side-label,.sidebar-bottom{display:none}.nav{white-space:nowrap;flex-shrink:0}}
 @media(max-width:650px){.app{padding:14px 12px 22px}.sidebar{top:62px}.feature-grid{grid-template-columns:1fr}.reading-layout{grid-template-columns:1fr}}
+
+/* Professional learning workspace refinement */
+:root{--bg:#eef3f6;--paper:#fff;--ink:#18364d;--muted:#657b8d;--line:#dce6eb;--soft:#eaf1f4;--black:#173b56;--good:#e7f4ef;--bad:#fbefed;--shadow:0 16px 42px rgba(24,57,79,.07)}
+body{background:linear-gradient(135deg,#f1f5f7 0%,#eaf1f5 100%);color:#18364d}
+.topbar{background:rgba(248,251,252,.94);border-color:#dce7ec}
+.logo{border:0;border-radius:10px;background:#176f78;color:#fff;font-weight:800}
+.brand{color:#244b63}
+.nav{color:#5d7486;border-radius:9px}
+.nav.active{background:#173b56;color:#fff}
+.hero,.panel,.reading-article,.mini-panel,.feature{border-color:#dce7ec;border-radius:16px}
+.hero{box-shadow:0 18px 48px rgba(24,57,79,.07)}
+.hero:after{border-color:#e2edf0}
+.eyebrow{color:#16877f}
+h1,h2,h3{color:#193d57}
+.lead,.article-body{color:#4e687c}
+.btn{background:#176f78;border-color:#176f78;border-radius:9px}
+.btn:hover{background:#125c65}
+.btn.secondary{background:#fff;color:#31566b;border-color:#cbdbe2}
+.btn.secondary:hover{border-color:#16877f;color:#126e68}
+.feature-grid{gap:15px}
+.feature{box-shadow:0 8px 22px rgba(24,57,79,.045)}
+.select,.search{border-color:#d5e2e8;border-radius:9px}
+.level{border-radius:8px;color:#536d80}
+.level.active{background:#173b56;border-color:#173b56}
+.article-word{color:#167a78;border-bottom-color:#70aaa5}
+.article-word:hover,.article-word:focus{background:#eaf5f3;border-radius:3px}
+.quiz{background:#f6f9fa;border-color:#dce7ec;border-radius:14px}
+.option input{accent-color:#176f78}
+.dictionary-pop{border-radius:18px}
+.modal-kicker{color:#16877f}
+.modal-backdrop{background:rgba(17,43,60,.48)}
+.progressfill{background:#176f78}
+.footer{border-color:#dce7ec}
+.welcome-card,.stats-card,.streak-card{border-radius:16px;box-shadow:0 9px 26px rgba(24,57,79,.055)}
+.welcome-card{background:linear-gradient(125deg,#e6f4f2,#edf3fa)}
+.welcome-card h2{color:#193d57}
+.stats-card div{background:#f1f6f8}
+.stats-card strong{color:#176f78}
+.streak-card{background:linear-gradient(135deg,#1c6875,#214d6a)}
+.quick-grid button{border-color:#dce7ec;border-radius:13px;color:#294a60;transition:transform .2s,border-color .2s,box-shadow .2s}
+.quick-grid button>span{background:#eaf4f3}
+.quick-grid button:hover{border-color:#78bdb5;box-shadow:0 8px 20px rgba(24,57,79,.07)}
+.path-chips button{border-color:#d6e3e8;color:#536d80}
+.path-chips button.active,.path-chips button:hover{background:#176f78;border-color:#176f78}
+.welcome-emoji{width:72px;height:72px;flex:0 0 72px;display:grid;place-items:center;border-radius:20px;background:#fff;border:1px solid #dce9ec;box-shadow:0 8px 20px rgba(24,57,79,.07);filter:none}
+.welcome-emoji svg{width:57px;height:57px;display:block}
+@media(max-width:560px){.welcome-emoji{width:58px;height:58px;flex-basis:58px;border-radius:16px}.welcome-emoji svg{width:47px;height:47px}}
+
 </style>
 </head>
 <body>
@@ -138,7 +186,7 @@ h1{color:#203b56;letter-spacing:-.055em}
   <main class="main">
     <section class="view active" id="view-home">
       <div class="dashboard-top">
-        <div class="welcome-card"><span class="welcome-emoji">🐱</span><div><p class="eyebrow">WELCOME TO YOUR STUDY SPACE</p><h2>Little steps, big progress!</h2><p>Make today a good day to practise English.</p></div></div>
+        <div class="welcome-card"><span class="welcome-emoji" role="img" aria-label="IELTS Study Lab cat mascot"><svg viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M22 39 19 17l22 13c5-2 9-3 14-3s10 1 14 3l22-13-3 24c5 7 7 14 7 22 0 19-18 27-47 27S8 80 8 61c0-8 5-16 14-22Z" fill="#EAF4F3" stroke="#1B5266" stroke-width="3.5" stroke-linejoin="round"/><path d="M31 57c4-4 9-4 13 0M53 57c4-4 9-4 13 0" stroke="#1B5266" stroke-width="3.5" stroke-linecap="round"/><path d="M46 66c2 2 4 2 6 0" stroke="#16877F" stroke-width="3.5" stroke-linecap="round"/><path d="M48 62v2" stroke="#1B5266" stroke-width="3"/><path d="M27 67 12 64m16 9-14 4m55-10 15-3m-16 9 14 4" stroke="#7CA9B2" stroke-width="2.5" stroke-linecap="round"/><path d="M39 83c3-5 6-7 9-7s6 2 9 7" stroke="#16877F" stroke-width="3.5" stroke-linecap="round"/><path d="M40 30 28 22m28 8 12-8" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></span><div><p class="eyebrow">WELCOME TO YOUR STUDY SPACE</p><h2>Little steps, big progress!</h2><p>Make today a good day to practise English.</p></div></div>
         <div class="stats-card"><div><strong>4</strong><span>Skills to grow</span></div><div><strong>16</strong><span>Learning topics</span></div><div><strong>∞</strong><span>Words to discover</span></div></div>
         <div class="streak-card"><span>✨ YOUR STUDY STREAK</span><strong>Keep it going!</strong><div class="streak-days"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i></div><small>A little practice every day adds up.</small></div>
       </div>
