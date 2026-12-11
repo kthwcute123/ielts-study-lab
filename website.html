@@ -593,61 +593,62 @@ async function lookupArticleWord(key){
 function closeWord(){modal.classList.remove("open")}
 document.getElementById("closeLookup").addEventListener("click",closeWord);modal.addEventListener("click",e=>{if(e.target===modal)closeWord()});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeWord()});
 async function speak(word){
- const button=document.getElementById("listenWord");
- if(button)button.disabled=true;
- let played=false;
- try{
-  // Try the dictionary's recorded pronunciation first.
+  const button=document.getElementById("listenWord");
+  if(button)button.disabled=true;
+  let played=false;
+  // Prefer the browser/OS voice so pronunciation works without internet.
   try{
-   const res=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(word));
-   if(res.ok){
-    const entries=await res.json(), phonetics=entries[0]?.phonetics||[];
-    const audio=phonetics.find(p=>p.audio&&/uk|gb|british/i.test(p.audio))?.audio||phonetics.find(p=>p.audio)?.audio;
-    if(audio){
-     const player=new Audio(audio);
-     player.preload="auto";
-     await player.play();
-     played=true;
+   if("speechSynthesis"in window && "SpeechSynthesisUtterance"in window){
+    window.speechSynthesis.cancel();
+    let voices=window.speechSynthesis.getVoices();
+    if(!voices.length){
+     await new Promise(resolve=>{
+      let done=false;
+      const finish=()=>{if(!done){done=true;resolve()}};
+      window.speechSynthesis.addEventListener("voiceschanged",finish,{once:true});
+      setTimeout(finish,1200);
+     });
+     voices=window.speechSynthesis.getVoices();
     }
+    const voice=voices.find(v=>/^en-GB/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));
+    const utterance=new SpeechSynthesisUtterance(word);
+    utterance.lang=voice?.lang||"en-GB";
+    if(voice)utterance.voice=voice;
+    utterance.rate=.88;
+    utterance.pitch=1;
+    await new Promise((resolve,reject)=>{
+     let settled=false;
+     const finish=(fn,value)=>{if(!settled){settled=true;clearTimeout(timer);fn(value)}};
+     const timer=setTimeout(()=>finish(reject,new Error("Browser voice timed out.")),10000);
+     utterance.onend=()=>finish(resolve);
+     utterance.onerror=()=>finish(reject,new Error("Browser voice failed."));
+     window.speechSynthesis.speak(utterance);
+     window.speechSynthesis.resume();
+    });
+    played=true;
    }
   }catch(_){
-   // If online audio is blocked or unavailable, use the browser voice below.
+   if("speechSynthesis"in window)window.speechSynthesis.cancel();
   }
+  // Use recorded online audio only as a fallback.
   if(!played){
-   if(!("speechSynthesis"in window)||!("SpeechSynthesisUtterance"in window)){
-    throw new Error("Speech is not supported in this browser.");
-   }
-   window.speechSynthesis.cancel();
-   let voices=window.speechSynthesis.getVoices();
-   if(!voices.length){
-    await new Promise(resolve=>{
-     let done=false;
-     const finish=()=>{if(!done){done=true;resolve()}};
-     window.speechSynthesis.addEventListener("voiceschanged",finish,{once:true});
-     setTimeout(finish,700);
-    });
-    voices=window.speechSynthesis.getVoices();
-   }
-   const voice=voices.find(v=>/^en-GB/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));
-   const utterance=new SpeechSynthesisUtterance(word);
-   utterance.lang=voice?.lang||"en-GB";
-   if(voice)utterance.voice=voice;
-   utterance.rate=.9;
-   utterance.pitch=1;
-   await new Promise((resolve,reject)=>{
-    utterance.onend=resolve;
-    utterance.onerror=()=>reject(new Error("Browser pronunciation failed."));
-    window.speechSynthesis.speak(utterance);
-    window.speechSynthesis.resume();
-   });
+   let timer;
+   try{
+    const controller=new AbortController();
+    timer=setTimeout(()=>controller.abort(),4000);
+    const res=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(word),{signal:controller.signal});
+    clearTimeout(timer);
+    if(res.ok){
+     const entries=await res.json(), phonetics=entries[0]?.phonetics||[];
+     const audio=phonetics.find(p=>p.audio&&/uk|gb|british/i.test(p.audio))?.audio||phonetics.find(p=>p.audio)?.audio;
+     if(audio){const player=new Audio(audio);player.preload="auto";await player.play();played=true;}
+    }
+   }catch(_){if(timer)clearTimeout(timer);}
   }
- }catch(error){
-  showToast("Không phát được âm thanh. Bà thử kiểm tra âm lượng hoặc mở web bằng Chrome nha.");
- }finally{
+  if(!played)showToast("Máy chưa có giọng đọc tiếng Anh hoặc trình duyệt chưa hỗ trợ. Bà thử Chrome và cài giọng English trong Windows Settings > Time & language > Speech nha.");
   if(button)button.disabled=false;
  }
-}
-document.getElementById("listenWord").addEventListener("click",()=>{if(currentWord)speak(currentWord.word)});
+ document.getElementById("listenWord").addEventListener("click",()=>{if(currentWord)speak(currentWord.word)});
 document.getElementById("saveWord").addEventListener("click",()=>{if(!currentWord)return;const saved=getSaved();if(saved.some(x=>x.word===currentWord.word)){showToast("This word is already in your dictionary.");return}saved.unshift({word:currentWord.word,ipa:currentWord.ipa,pos:currentWord.pos,meaning:currentWord.meaning,definition:currentWord.definition,example:currentWord.example,vn:currentWord.vn,date:new Date().toISOString()});setSaved(saved);document.getElementById("saveWord").textContent="✓ Saved to My Dictionary";document.getElementById("saveWord").disabled=true;showToast("Word saved to My Dictionary.")});
 async function lookupOnline(){
  const field=document.getElementById("onlineWord"), status=document.getElementById("lookupStatus");
