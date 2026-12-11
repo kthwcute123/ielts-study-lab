@@ -596,19 +596,51 @@ async function speak(word){
   const button=document.getElementById("listenWord");
   if(button)button.disabled=true;
   let played=false;
-  // Prefer the browser/OS voice so pronunciation works without internet.
+  const cached=button?.dataset.audio||"";
+  // First reuse the recording already fetched by either dictionary lookup.
+  const playAudio=async url=>{
+   if(!url)return false;
+   const player=new Audio(url);
+   player.preload="auto";
+   await player.play();
+   return true;
+  };
   try{
-   if("speechSynthesis"in window && "SpeechSynthesisUtterance"in window){
-    window.speechSynthesis.cancel();
-    let voices=window.speechSynthesis.getVoices();
+   if(cached)played=await playAudio(cached);
+  }catch(_){}
+  // If no cached recording, request one once. A failed network request won't block local speech.
+  if(!played){
+   let timer;
+   try{
+    const controller=new AbortController();
+    timer=setTimeout(()=>controller.abort(),3500);
+    const res=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(word),{signal:controller.signal});
+    clearTimeout(timer);
+    if(res.ok){
+     const entries=await res.json(), phonetics=entries[0]?.phonetics||[];
+     const audio=phonetics.find(p=>p.audio&&/uk|gb|british/i.test(p.audio))?.audio||phonetics.find(p=>p.audio)?.audio;
+     if(audio){
+      if(button)button.dataset.audio=audio;
+      played=await playAudio(audio);
+     }
+    }
+   }catch(_){if(timer)clearTimeout(timer);}
+  }
+  // Offline/browser voice fallback.
+  if(!played){
+   try{
+    if(!("speechSynthesis"in window)||!("SpeechSynthesisUtterance"in window))throw new Error("Speech synthesis unavailable");
+    const synth=window.speechSynthesis;
+    synth.cancel();
+    let voices=synth.getVoices();
     if(!voices.length){
      await new Promise(resolve=>{
       let done=false;
       const finish=()=>{if(!done){done=true;resolve()}};
-      window.speechSynthesis.addEventListener("voiceschanged",finish,{once:true});
-      setTimeout(finish,1200);
+      synth.addEventListener("voiceschanged",finish,{once:true});
+      setTimeout(finish,900);
      });
-     voices=window.speechSynthesis.getVoices();
+     voices=synth.getVoices();
     }
     const voice=voices.find(v=>/^en-GB/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));
     const utterance=new SpeechSynthesisUtterance(word);
@@ -619,33 +651,16 @@ async function speak(word){
     await new Promise((resolve,reject)=>{
      let settled=false;
      const finish=(fn,value)=>{if(!settled){settled=true;clearTimeout(timer);fn(value)}};
-     const timer=setTimeout(()=>finish(reject,new Error("Browser voice timed out.")),10000);
+     const timer=setTimeout(()=>finish(reject,new Error("Speech timed out")),7000);
      utterance.onend=()=>finish(resolve);
-     utterance.onerror=()=>finish(reject,new Error("Browser voice failed."));
-     window.speechSynthesis.speak(utterance);
-     window.speechSynthesis.resume();
+     utterance.onerror=()=>finish(reject,new Error("Speech failed"));
+     synth.speak(utterance);
+     synth.resume();
     });
     played=true;
-   }
-  }catch(_){
-   if("speechSynthesis"in window)window.speechSynthesis.cancel();
+   }catch(_){if("speechSynthesis"in window)window.speechSynthesis.cancel();}
   }
-  // Use recorded online audio only as a fallback.
-  if(!played){
-   let timer;
-   try{
-    const controller=new AbortController();
-    timer=setTimeout(()=>controller.abort(),4000);
-    const res=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(word),{signal:controller.signal});
-    clearTimeout(timer);
-    if(res.ok){
-     const entries=await res.json(), phonetics=entries[0]?.phonetics||[];
-     const audio=phonetics.find(p=>p.audio&&/uk|gb|british/i.test(p.audio))?.audio||phonetics.find(p=>p.audio)?.audio;
-     if(audio){const player=new Audio(audio);player.preload="auto";await player.play();played=true;}
-    }
-   }catch(_){if(timer)clearTimeout(timer);}
-  }
-  if(!played)showToast("Máy chưa có giọng đọc tiếng Anh hoặc trình duyệt chưa hỗ trợ. Bà thử Chrome và cài giọng English trong Windows Settings > Time & language > Speech nha.");
+  if(!played)showToast("Chưa phát được âm thanh. Bà thử tải lại trang hoặc kiểm tra giọng đọc English trong cài đặt Windows nha.");
   if(button)button.disabled=false;
  }
  document.getElementById("listenWord").addEventListener("click",()=>{if(currentWord)speak(currentWord.word)});
